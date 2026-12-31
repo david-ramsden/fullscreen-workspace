@@ -1,0 +1,7 @@
+{
+  "uuid": "fullscreen-workspace@custom",
+  "name": "Fullscreen to New Workspace",
+  "description": "Moves fullscreen windows to their own workspace, like macOS",
+  "shell-version": ["48"],
+  "version": 1
+}

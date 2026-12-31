@@ -1,5 +1,5 @@
 {
-  "uuid": "fullscreen-workspace@custom",
+  "uuid": "fullscreen-workspace@david-ramsden",
   "name": "Fullscreen to New Workspace",
   "description": "Moves maximized and full screen windows to their own workspace and hides the top bar, like macOS",
   "shell-version": ["48", "49", "50", "51"],

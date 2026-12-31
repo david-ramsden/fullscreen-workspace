@@ -12,10 +12,10 @@ Tested on GNOME 48. Newer versions are listed in `metadata.json` but untested.
 
 ## Install
 
-    dest=~/.local/share/gnome-shell/extensions/fullscreen-workspace@custom
+    dest=~/.local/share/gnome-shell/extensions/fullscreen-workspace@david-ramsden
     mkdir -p "$dest"
     cp extension.js metadata.json stylesheet.css "$dest"
 
 Log out and back in, then:
 
-    gnome-extensions enable fullscreen-workspace@custom
+    gnome-extensions enable fullscreen-workspace@david-ramsden

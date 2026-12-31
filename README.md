@@ -12,10 +12,17 @@ Tested on GNOME 48. Newer versions are listed in `metadata.json` but untested.
 
 ## Install
 
-    dest=~/.local/share/gnome-shell/extensions/fullscreen-workspace@david-ramsden
-    mkdir -p "$dest"
-    cp extension.js metadata.json stylesheet.css "$dest"
+    make install
 
-Log out and back in, then:
+Log out and back in, then the first time only:
 
     gnome-extensions enable fullscreen-workspace@david-ramsden
+
+`make uninstall` turns it off and removes it.
+
+## Test
+
+    make test
+
+Opens real windows in a separate, invisible GNOME session with its own settings.
+Needs Python 3 with GTK 3 bindings (`python3-gi`, `gir1.2-gtk-3.0`).

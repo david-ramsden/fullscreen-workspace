@@ -8,7 +8,7 @@ A GNOME Shell extension that makes Maximize behave like macOS full screen.
 - A window that is already alone on its workspace stays there; only the top bar
   is hidden.
 
-Tested on GNOME 48. Newer versions are listed in `metadata.json` but untested.
+Works on GNOME 48 to 51.
 
 ## Install
 
@@ -26,6 +26,8 @@ Log out and back in, then the first time only:
 
 Opens real windows in a separate, invisible GNOME session with its own settings.
 Needs Python 3 with GTK 3 bindings (`python3-gi`, `gir1.2-gtk-3.0`).
+
+GitHub Actions runs the same tests on every supported GNOME version on each push.
 
 ## License
 

@@ -1,0 +1,61 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: GNOME ${{ matrix.gnome }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { gnome: 48, image: 'debian:13' }
+          - { gnome: 49, image: 'fedora:43' }
+          - { gnome: 50, image: 'fedora:44' }
+          - { gnome: 51, image: 'fedora:45' }
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install GNOME Shell (Debian)
+        if: startsWith(matrix.image, 'debian')
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            gnome-shell dbus-daemon libglib2.0-bin make \
+            python3-gi python3-dbusmock gir1.2-gtk-3.0 adwaita-icon-theme fonts-dejavu-core
+
+      - name: Install GNOME Shell (Fedora)
+        if: startsWith(matrix.image, 'fedora')
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            gnome-shell dbus-daemon glib2 make procps-ng \
+            python3-gobject python3-dbusmock gtk3 adwaita-icon-theme dejavu-sans-fonts
+
+      - uses: actions/checkout@v7
+
+      - name: Check GNOME version
+        run: gnome-shell --version | tee /dev/stderr | grep -q ' ${{ matrix.gnome }}\.'
+
+      # GNOME Shell needs a system bus and logind, which containers don't have
+      - name: Start system bus and mock logind
+        run: |
+          mkdir -p /run/dbus
+          dbus-daemon --system --fork
+          nohup python3 -m dbusmock --system --template logind >/tmp/logind.log 2>&1 &
+          for _ in $(seq 20); do
+            gdbus introspect --system --dest org.freedesktop.login1 \
+              --object-path /org/freedesktop/login1 >/dev/null 2>&1 && exit 0
+            sleep 0.5
+          done
+          cat /tmp/logind.log
+          exit 1
+
+      - name: Test
+        run: make test

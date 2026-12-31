@@ -13,7 +13,11 @@ for _ in range(60):
     if ev('1+1').startswith('(true'): break
     time.sleep(.5)
 else: print('shell not ready',ev('1')); sys.exit(1)
-ev('Main.overview.hide()'); time.sleep(1.5)
+# The overview opens at startup and takes focus; wait until it's really gone
+for _ in range(40):
+    if 'false' in ev('Main.layoutManager._startingUp || Main.overview.visible').split(',',1)[-1]: break
+    ev('Main.overview.hide()'); time.sleep(.5)
+else: print('overview did not close'); sys.exit(1)
 P={}
 def op(n,*a): P[n]=subprocess.Popen(['python3','-I',S+'/window.py',n,*a],stderr=subprocess.DEVNULL); time.sleep(1.2)
 W="global.get_window_actors().map(a=>a.meta_window).find(w=>w.title==='%s')"
@@ -29,7 +33,7 @@ def ck(name,exp):
     while s!=exp and time.time()<end: time.sleep(.2); s=st()
     ok=s==exp; fails+=not ok; print(('PASS ' if ok else 'FAIL ')+name+': '+s+('' if ok else '   expected '+exp),flush=True)
 def close(n): do(n,'delete(global.get_current_time())')
-op('A'); op('B'); ck('two windows','A+B| @0 bar f=B')
+op('A'); op('B'); do('B','activate(global.get_current_time())'); ck('two windows','A+B| @0 bar f=B')
 do('B','maximize(3)'); ck('maximize','A|B| @1 nobar f=B')
 do('B','unmaximize(3)'); ck('unmaximize','A+B| @0 bar f=B')
 do('B','make_fullscreen()'); ck('F11','A|B| @1 nobar f=B')

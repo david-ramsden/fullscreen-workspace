@@ -3,5 +3,6 @@
   "name": "Fullscreen to New Workspace",
   "description": "Moves maximized and full screen windows to their own workspace and hides the top bar, like macOS",
   "shell-version": ["48", "49", "50", "51"],
-  "version": 2
+  "url": "https://github.com/david-ramsden/fullscreen-workspace",
+  "version-name": "1.0"
 }

@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the tag matches version-name
+        run: |
+          version=$(jq -r '."version-name"' metadata.json)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag is $GITHUB_REF_NAME but version-name is $version"
+            exit 1
+          fi
+
+  test:
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: [check, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      # checkout doesn't keep the tag's message, which is used as the notes
+      - run: git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+      - run: make zip
+      - run: gh release create "$GITHUB_REF_NAME" *.zip --verify-tag --title "$GITHUB_REF_NAME" --notes-from-tag

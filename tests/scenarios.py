@@ -54,6 +54,21 @@ ev("Main.extensionManager.lookup('"+UUID+"').stateObj.enable()"); time.sleep(1.5
 do('C','unmaximize(3)'); ck('still remembers origin','A+C| @0 bar f=C')
 do('C','maximize(3)'); close('A'); print('INFO origin emptied: '+st()); do('C','unmaximize(3)'); ck('origin gone','C| @0 bar f=C')
 op('E','max'); ck('opens maximized','C|E| @1 nobar f=E'); close('E'); ck('close it','C| @0 bar f=C')
+
+# A fixed number of workspaces: the ones we add must be cleaned up again
+def gs(*a): return subprocess.run(['gsettings',*a],capture_output=True,text=True).stdout.strip()
+gs('set','org.gnome.desktop.wm.preferences','num-workspaces','2')
+gs('set','org.gnome.mutter','dynamic-workspaces','false'); time.sleep(1)
+ck('fixed: start','C| @0 bar f=C')
+op('F'); do('F','maximize(3)'); ck('fixed: maximize','C|F| @1 nobar f=F')
+do('F','unmaximize(3)'); ck('fixed: unmaximize removes it','C+F| @0 bar f=F')
+do('F','make_fullscreen()'); ck('fixed: F11','C|F| @1 nobar f=F')
+close('F'); ck('fixed: close removes it','C| @0 bar f=C')
+op('G','max'); ck('fixed: opens maximized','C|G| @1 nobar f=G')
+ev('global.workspace_manager.get_workspace_by_index(0).activate(global.get_current_time())'); time.sleep(1)
+close('G'); ck('fixed: closed from elsewhere','C| @0 bar f=C')
+n=gs('get','org.gnome.desktop.wm.preferences','num-workspaces'); ok=n=='2'; fails+=not ok
+print(('PASS ' if ok else 'FAIL ')+'fixed: workspace count setting is back to 2: '+n)
 for p in P.values(): p.terminate()
 print('FAILURES',fails)
 sys.exit(fails>0)

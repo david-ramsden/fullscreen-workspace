@@ -138,7 +138,7 @@ export default class FullscreenWorkspaceExtension {
     }
 
     _leaveFull(window) {
-        const { origin } = _windowData.get(window);
+        const { origin, workspace } = _windowData.get(window);
         _windowData.delete(window);
 
         if (origin && _indexOf(origin) !== -1) {
@@ -146,6 +146,7 @@ export default class FullscreenWorkspaceExtension {
             window.change_workspace(origin);
             if (wasActive)
                 origin.activate_with_focus(window, global.get_current_time());
+            this._queueIdle(() => this._removeIfUnused(workspace));
         }
 
         this._updatePanelVisibility();
@@ -166,15 +167,33 @@ export default class FullscreenWorkspaceExtension {
 
         // Go back once the window has really gone, unless something else is
         // on its workspace or the user has already moved elsewhere
-        const id = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            this._idleIds.delete(id);
+        this._queueIdle(() => {
             if (_indexOf(data.origin) !== -1 &&
                 global.workspace_manager.get_active_workspace() === data.workspace &&
                 _otherWindows(data.workspace).length === 0)
                 data.origin.activate(global.get_current_time());
+            this._removeIfUnused(data.workspace);
+        });
+    }
+
+    _queueIdle(callback) {
+        const id = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._idleIds.delete(id);
+            callback();
             return GLib.SOURCE_REMOVE;
         });
         this._idleIds.add(id);
+    }
+
+    // Remove a workspace we added once it's empty. With dynamic workspaces
+    // GNOME does this itself; with a fixed number they would pile up.
+    _removeIfUnused(workspace) {
+        if (Meta.prefs_get_dynamic_workspaces() || _indexOf(workspace) === -1 ||
+            workspace.active)
+            return;
+
+        if (workspace.list_windows().every(w => w.is_on_all_workspaces()))
+            global.workspace_manager.remove_workspace(workspace, global.get_current_time());
     }
 
     _updatePanelVisibility() {

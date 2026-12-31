@@ -26,3 +26,8 @@ Log out and back in, then the first time only:
 
 Opens real windows in a separate, invisible GNOME session with its own settings.
 Needs Python 3 with GTK 3 bindings (`python3-gi`, `gir1.2-gtk-3.0`).
+
+## License
+
+Copyright (C) 2026 David Ramsden. Licensed under the GNU General Public License,
+version 2 or (at your option) any later version. See `LICENSE`.
